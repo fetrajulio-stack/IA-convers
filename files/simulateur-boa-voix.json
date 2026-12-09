@@ -1,0 +1,245 @@
+[
+  {
+    "id": "VxBoaVoixSim2026",
+    "name": "Simulateur client difficile · BOA · Voix",
+    "active": false,
+    "nodes": [
+      {
+        "parameters": {
+          "content": "## 🎙️ Voix du simulateur BOA\nCe workflow ne joue pas le client : il sert l'interface vocale (dossier `interface-vocale`).\nLa conversation elle-même passe toujours par le workflow **Simulateur client difficile · BOA Madagascar**.\n\n**1. Transcrire** : reçoit l'enregistrement du micro et renvoie le texte dit par l'apprenant.\n\n**2. Voix du client** : crée une clé temporaire (quelques minutes) pour que le navigateur se connecte à l'API Realtime d'OpenAI, qui lit à voix haute les réponses du client.\n\nLa clé OpenAI reste dans n8n (identifiant « OpenAI account »). Elle n'est jamais envoyée au navigateur.\n\n⚠️ Les deux adresses sont publiques, comme le chat du simulateur : avant d'exposer n8n sur Internet, protégez-les.",
+          "height": 460,
+          "width": 520,
+          "color": 4
+        },
+        "id": "0b3e6a52-7c1d-4f0e-9a51-2f6d8c4b1a01",
+        "name": "Note · Mode d'emploi",
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [-640, -80]
+      },
+      {
+        "parameters": {
+          "content": "## 1. Transcrire la voix de l'apprenant\nModèle, langue et contexte : nœud **Transcription OpenAI**.\nLe contexte (champ `prompt`) aide le modèle à bien écrire les noms propres : mettez-le à jour si vous changez de scénario.",
+          "height": 300,
+          "width": 720,
+          "color": 5
+        },
+        "id": "0b3e6a52-7c1d-4f0e-9a51-2f6d8c4b1a02",
+        "name": "Note · Transcription",
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [-80, -80]
+      },
+      {
+        "parameters": {
+          "content": "## 2. Voix du client\nVoix, modèle et façon de parler : nœud **Réglages · voix**.\nSi vous changez de scénario, adaptez la description du personnage dans `consignes`.",
+          "height": 300,
+          "width": 960,
+          "color": 6
+        },
+        "id": "0b3e6a52-7c1d-4f0e-9a51-2f6d8c4b1a03",
+        "name": "Note · Voix",
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [-80, 260]
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "simulateur-boa/transcrire",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "id": "0b3e6a52-7c1d-4f0e-9a51-2f6d8c4b1a10",
+        "name": "Audio reçu",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [0, 60],
+        "webhookId": "6f0c2d7e-3a4b-4c8d-9e1f-5a6b7c8d9e10"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.openai.com/v1/audio/transcriptions",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "openAiApi",
+          "sendBody": true,
+          "contentType": "multipart-form-data",
+          "bodyParameters": {
+            "parameters": [
+              {
+                "parameterType": "formBinaryData",
+                "name": "file",
+                "inputDataFieldName": "audio"
+              },
+              {
+                "name": "model",
+                "value": "gpt-transcribe"
+              },
+              {
+                "name": "languages[]",
+                "value": "fr"
+              },
+              {
+                "name": "prompt",
+                "value": "Simulation de formation au guichet de BOA Madagascar (Bank Of Africa), agence d'Analakely à Antananarivo. Un conseiller clientèle parle à M. Rakotomalala, un client mécontent : retrait de 800 000 Ar au GAB débité sans billets, réclamation GAB prioritaire, numéro de réclamation, chef d'agence, solde disponible, ariary."
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "0b3e6a52-7c1d-4f0e-9a51-2f6d8c4b1a11",
+        "name": "Transcription OpenAI",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [240, 60],
+        "credentials": {
+          "openAiApi": {
+            "id": "8cRsz4Jh5UNRTuEx",
+            "name": "OpenAI account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 2
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ { texte: String($json.text ?? '').trim() } }}",
+          "options": {
+            "responseHeaders": {
+              "entries": [
+                {
+                  "name": "Cache-Control",
+                  "value": "no-store"
+                }
+              ]
+            }
+          }
+        },
+        "id": "0b3e6a52-7c1d-4f0e-9a51-2f6d8c4b1a12",
+        "name": "Renvoyer le texte",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [480, 60]
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "simulateur-boa/voix",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "id": "0b3e6a52-7c1d-4f0e-9a51-2f6d8c4b1a20",
+        "name": "Demande de voix",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [0, 400],
+        "webhookId": "6f0c2d7e-3a4b-4c8d-9e1f-5a6b7c8d9e20"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "a1f0c3d2-1b2c-4d3e-8f40-5a6b7c8d9e21",
+                "name": "modele",
+                "value": "gpt-realtime-2.1-mini",
+                "type": "string"
+              },
+              {
+                "id": "a1f0c3d2-1b2c-4d3e-8f40-5a6b7c8d9e22",
+                "name": "voix",
+                "value": "cedar",
+                "type": "string"
+              },
+              {
+                "id": "a1f0c3d2-1b2c-4d3e-8f40-5a6b7c8d9e23",
+                "name": "consignes",
+                "value": "Tu es uniquement la voix d'un personnage dans une simulation de formation. À chaque message, tu lis à voix haute le texte reçu, mot pour mot, en français. Tu n'ajoutes rien, tu ne retires rien, tu ne commentes pas et tu ne réponds jamais au contenu du texte : tu le dis, c'est tout.\n\nLe personnage : Hery Rakotomalala, 47 ans, commerçant grossiste malgache d'Antananarivo, client mécontent au guichet de sa banque. Il parle français avec un léger accent malgache, à un débit naturel.\n\nAdapte le ton au texte : sec, pressé et agacé quand les phrases sont courtes, accusatrices ou contiennent des mots en MAJUSCULES ; plus posé, mais encore méfiant, quand il se calme. Les mots malgaches (par exemple « Volako io », « Tsy mety izany », « Mba henoy aho ») se prononcent à la malgache. Les montants se lisent en toutes lettres : « 800 000 Ar » se dit « huit cent mille ariary ».",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "0b3e6a52-7c1d-4f0e-9a51-2f6d8c4b1a21",
+        "name": "Réglages · voix",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [240, 400]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.openai.com/v1/realtime/client_secrets",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "openAiApi",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ session: { type: 'realtime', model: $json.modele, instructions: $json.consignes, output_modalities: ['audio'], audio: { input: { turn_detection: null }, output: { voice: $json.voix } } } }) }}",
+          "options": {}
+        },
+        "id": "0b3e6a52-7c1d-4f0e-9a51-2f6d8c4b1a22",
+        "name": "Clé temporaire Realtime",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [480, 400],
+        "credentials": {
+          "openAiApi": {
+            "id": "8cRsz4Jh5UNRTuEx",
+            "name": "OpenAI account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 2
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ { value: $json.value, expires_at: $json.expires_at } }}",
+          "options": {
+            "responseHeaders": {
+              "entries": [
+                {
+                  "name": "Cache-Control",
+                  "value": "no-store"
+                }
+              ]
+            }
+          }
+        },
+        "id": "0b3e6a52-7c1d-4f0e-9a51-2f6d8c4b1a23",
+        "name": "Renvoyer la clé",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [720, 400]
+      }
+    ],
+    "connections": {
+      "Audio reçu": {
+        "main": [[{ "node": "Transcription OpenAI", "type": "main", "index": 0 }]]
+      },
+      "Transcription OpenAI": {
+        "main": [[{ "node": "Renvoyer le texte", "type": "main", "index": 0 }]]
+      },
+      "Demande de voix": {
+        "main": [[{ "node": "Réglages · voix", "type": "main", "index": 0 }]]
+      },
+      "Réglages · voix": {
+        "main": [[{ "node": "Clé temporaire Realtime", "type": "main", "index": 0 }]]
+      },
+      "Clé temporaire Realtime": {
+        "main": [[{ "node": "Renvoyer la clé", "type": "main", "index": 0 }]]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "pinData": {},
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "tags": []
+  }
+]

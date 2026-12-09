@@ -1,9 +1,9 @@
 # Gestion de n8n sous Docker
-# Utilisation : .\n8n.ps1 <start|stop|restart|status|logs|update|backup>
+# Utilisation : .\n8n.ps1 <start|stop|restart|status|logs|update|backup|voix>
 
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('start', 'stop', 'restart', 'status', 'logs', 'update', 'backup')]
+    [ValidateSet('start', 'stop', 'restart', 'status', 'logs', 'update', 'backup', 'voix')]
     [string]$Action = 'start'
 )
 
@@ -51,5 +51,14 @@ switch ($Action) {
         docker compose cp postgres:/tmp/n8n_backup.sql $file
         docker compose exec -T postgres rm -f /tmp/n8n_backup.sql
         Write-Host "Sauvegarde creee : $file" -ForegroundColor Green
+    }
+    'voix' {
+        # Interface vocale du simulateur BOA (React) : http://localhost:5173
+        if (-not (Test-Path 'interface-vocale\node_modules')) {
+            npm --prefix interface-vocale install
+        }
+        $env:N8N_URL = "http://localhost:$port"
+        Write-Host "Interface vocale : http://localhost:5173 (Ctrl+C pour arreter)" -ForegroundColor Green
+        npm --prefix interface-vocale run dev
     }
 }

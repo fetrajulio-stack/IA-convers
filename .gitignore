@@ -69,6 +69,7 @@ data/
 files/*
 !files/.gitkeep
 !files/simulateur-boa-madagascar.json
+!files/simulateur-boa-voix.json
 
 # Dépendances et journaux
 node_modules/
