@@ -1,5 +1,85 @@
+# =====================================================================
+#  DONNÉES SENSIBLES : ne jamais versionner
+# =====================================================================
+
+# Variables d'environnement (mots de passe, clé de chiffrement n8n)
 .env
+.env.*
+*.env
+!.env.example
+
+# Identifiants et clés exportés (n8n export:credentials, clés API, certificats privés)
+*credentials*.json
+*.credentials
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+
+# Dossier de données n8n hors Docker (contient la clé de chiffrement et la base SQLite)
+.n8n/
+*.sqlite
+*.sqlite3
+*.db
+
+# Réglages locaux de Claude Code
+.claude/settings.local.json
+
+# =====================================================================
+#  FICHIERS VOLUMINEUX
+# =====================================================================
+
+# Sauvegardes et dumps de base de données
 backups/
+*.sql
+*.sql.gz
+*.dump
+*.bak
+
+# Données Docker si un jour les volumes sont montés dans le dossier
+postgres_data/
+n8n_data/
+data/
+
+# Archives
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+
+# Vidéos, audio, gros médias
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.mp3
+*.wav
+*.iso
+
+# Dossier partagé avec n8n (/files) : seuls les workflows choisis sont versionnés
 files/*
 !files/.gitkeep
 !files/simulateur-boa-madagascar.json
+
+# Dépendances et journaux
+node_modules/
+logs/
+*.log
+
+# =====================================================================
+#  FICHIERS SYSTÈME / ÉDITEUR
+# =====================================================================
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+~$*
