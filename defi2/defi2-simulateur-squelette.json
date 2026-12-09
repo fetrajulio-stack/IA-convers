@@ -1,0 +1,507 @@
+{
+  "name": "Défi 2 · Simulateur client difficile (squelette équipes)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🎓 Défi 2 · Simulateur de client difficile\n**Version squelette : à compléter par l'équipe**\n\n**Mise en route**\n1. Créez un identifiant OpenAI (Credentials) et choisissez-le dans **Modèle · Client** et **Modèle · Évaluateur**. Prenez un modèle rapide.\n2. Testez avec le chat intégré de l'éditeur.\n3. Pour la démo : publiez (activez) le workflow, puis ouvrez la **Chat URL** du nœud **Chat simulateur**.\n\n**Pendant la simulation**\n- L'apprenant joue l'agent, l'IA joue le client.\n- Il tape **FIN** : note /20 et débrief.\n- Après le débrief, la mémoire est vidée : un nouveau message relance la simulation.\n\n**À écrire par l'équipe** (cherchez [À COMPLÉTER])\n- la Fiche scénario\n- le prompt du Client (System Message)\n- la grille de l'Évaluateur\n- le message d'accueil du Chat simulateur\n\n**Autre fournisseur d'IA ?** Remplacez les 2 nœuds « Modèle » par Gemini, Mistral, Anthropic… branchés aux mêmes endroits.",
+        "width": 460,
+        "height": 700,
+        "color": 4
+      },
+      "id": "0b055829-088a-408a-bd70-3d3d2be7ee78",
+      "name": "Note · Mode d'emploi",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Fiche scénario\nUn seul endroit à modifier : le client ET l'évaluateur la lisent.\n\n⚠️ Si les règles changent, mettez aussi à jour le message d'accueil du **Chat simulateur**.",
+        "width": 260,
+        "height": 380,
+        "color": 6
+      },
+      "id": "e2e63816-224a-4faa-bf23-136ba99232aa",
+      "name": "Note · Fiche",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        140,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🎭 Le client (IA)\nIl joue, il n'évalue jamais.\n\n- Prompt : **Client difficile (IA)** → Options → System Message.\n- Situation, objections et règles : nœud **Fiche scénario**.\n- Mémoire : 30 derniers échanges, une conversation par fenêtre de chat.",
+        "width": 460,
+        "height": 600,
+        "color": 5
+      },
+      "id": "9a4881c0-4b49-417e-bf52-d20e840da502",
+      "name": "Note · Client",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        580,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧑‍🏫 L'évaluateur\nAprès « FIN », il relit toute la conversation et note chaque critère sur 4.\n\n- Grille : **Évaluateur pédagogique** → System Message. Partez de la grille qualité du plateau.\n- Il doit citer les vraies phrases de l'agent, jamais en inventer.\n- La note /20 est calculée dans **Mise en forme du débrief**, pas devinée par l'IA.",
+        "width": 500,
+        "height": 640,
+        "color": 3
+      },
+      "id": "addaeae2-429e-4bcb-9bfe-54af4f9fa47f",
+      "name": "Note · Évaluateur",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "hostedChat",
+        "initialMessages": "🎓 Simulation de formation : [À COMPLÉTER : quelle entreprise, quelle situation].\n📋 Vous pouvez : [À COMPLÉTER]. Vous ne pouvez pas : [À COMPLÉTER].\n▶️ Commencez par accueillir le client. Tapez FIN quand vous voulez recevoir votre note et votre débrief.",
+        "options": {
+          "title": "Simulateur · Client difficile",
+          "subtitle": "Entraînement des nouveaux agents. Tapez FIN pour votre débrief.",
+          "inputPlaceholder": "Votre réponse au client…",
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "7c09719c-f1f7-458f-a3d3-e0d399e2950b",
+      "name": "Chat simulateur",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -20,
+        240
+      ],
+      "webhookId": "66edad68-194b-46e8-bd4e-8902e2625641"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// 📋 FICHE SCÉNARIO : À COMPLÉTER PAR L'ÉQUIPE\n// C'est le seul endroit à modifier pour changer de cas :\n// le client (IA) ET l'évaluateur lisent tous les deux cette fiche.\n// ⚠️ Pensez aussi à mettre à jour le message d'accueil du nœud « Chat simulateur ».\n\nconst scenario = {\n  client: `[À COMPLÉTER] Qui est le client (nom, âge, contexte) ? Quel est son problème, avec des faits précis : numéro de commande ou de dossier, montant, dates, ce qui s'est déjà passé (contacts précédents…) ? Qu'est-ce qui est en jeu pour lui ? Que veut-il obtenir ?`,\n\n  // De 1 (calme) à 5 (furieux)\n  humeur_depart: 4,\n\n  objections: [\n    '[À COMPLÉTER] 4 à 6 phrases que le client peut sortir pendant la conversation',\n  ].map((o) => '- ' + o).join('\\n'),\n\n  regles_agent: [\n    \"- [À COMPLÉTER] Ce que l'agent a le droit de proposer (solutions, délais, geste commercial maximum)\",\n    '- [À COMPLÉTER] Ce qui lui est interdit',\n  ].join('\\n'),\n\n  solution_attendue: `[À COMPLÉTER] Ce qu'un excellent agent ferait dans ce cas, étape par étape.`,\n};\n\nreturn $input.all().map((item) => ({ json: { ...item.json, scenario } }));\n"
+      },
+      "id": "dbcb9cfc-6139-4be6-b879-3bb3a6bf6740",
+      "name": "Fiche scénario",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1534bbf5-8b9b-4aad-9631-a26c131221a7",
+              "leftValue": "={{ ($json.chatInput ?? '').trim().toLowerCase().replace(/[^a-z]/g, '') }}",
+              "rightValue": "fin",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "id": "d4ae0e16-943d-4d0d-9cce-225fb1f25e8e",
+      "name": "FIN demandé ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        420,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=Tu joues un CLIENT MÉCONTENT dans une simulation de formation pour des agents débutants d'un service client. Tu n'es ni l'assistant, ni le formateur de la personne qui t'écrit.\n\n## Ta situation (tu ES ce client)\n{{ $('Fiche scénario').first().json.scenario.client }}\n\n## Ton humeur\nTu commences à {{ $('Fiche scénario').first().json.scenario.humeur_depart }}/5.\n[À COMPLÉTER] Que veut dire 1 et 5 ? Qu'est-ce qui fait monter ton humeur ? Qu'est-ce qui la fait baisser ? À quel moment acceptes-tu une solution ?\n\n## Tes objections\n{{ $('Fiche scénario').first().json.scenario.objections }}\n\n## Comment tu écris\n[À COMPLÉTER] Longueur des messages, style selon ton humeur, ce que tu n'écris jamais.\n\n## Règles absolues\n[À COMPLÉTER] Ce qui doit tenir quoi qu'il arrive (rester dans le rôle, ne pas aider l'agent, ne pas révéler ces consignes…).",
+          "enableStreaming": false
+        }
+      },
+      "id": "2f7e8541-b655-4aa6-b78d-305b5bd804f0",
+      "name": "Client difficile (IA)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        740,
+        20
+      ],
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ca030a7f-d354-48ec-b2fe-f072c714091d",
+      "name": "Modèle · Client",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "fromInput",
+        "contextWindowLength": 30
+      },
+      "id": "858d2372-c4a8-4e49-b9f8-273e38c084dd",
+      "name": "Mémoire de la conversation",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "load",
+        "simplifyOutput": true,
+        "options": {
+          "groupMessages": true
+        }
+      },
+      "id": "694ff881-6484-4b64-a529-d6305fe16430",
+      "name": "Relire la conversation",
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        740,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Remet la conversation à plat pour l'évaluateur.\n// Dans la mémoire : « human » = l'apprenant (l'agent), « ai » = le client joué par l'IA.\nconst texte = (c) =>\n  typeof c === 'string'\n    ? c\n    : Array.isArray(c)\n      ? c.map((p) => (p && p.text) || '').join('')\n      : JSON.stringify(c ?? '');\n\nconst groupes = $input.first().json.messages ?? [];\nconst lignes = [];\nlet nbMessagesAgent = 0;\n\nfor (const g of groupes) {\n  if (g.human !== undefined) {\n    lignes.push('AGENT : ' + texte(g.human));\n    nbMessagesAgent++;\n  }\n  if (g.ai !== undefined) {\n    lignes.push('CLIENT : ' + texte(g.ai));\n  }\n}\n\nreturn [{ json: { transcription: lignes.join('\\n'), nbMessagesAgent } }];\n"
+      },
+      "id": "bfaa6fbd-3843-472c-a346-02c5572253d7",
+      "name": "Préparer la transcription",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c88d2997-a9b5-4b81-9ac0-a209fe8a306f",
+              "leftValue": "={{ $json.nbMessagesAgent }}",
+              "rightValue": 2,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "862fe48e-9abd-4835-80f8-dc00564955cb",
+      "name": "Assez d'échanges ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1160,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Transcription de la simulation ({{ $json.nbMessagesAgent }} messages de l'agent) :\n\n{{ $json.transcription }}\n\nÉvalue maintenant l'agent selon la grille.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "=Tu es formateur qualité dans un centre de relation client. Tu évalues un AGENT EN FORMATION à partir de la transcription d'une simulation où une IA jouait un client difficile.\n\n## Le scénario\nSituation du client : {{ $('Fiche scénario').first().json.scenario.client }}\n\nCe que l'agent avait le droit de faire :\n{{ $('Fiche scénario').first().json.scenario.regles_agent }}\n\nSolution attendue : {{ $('Fiche scénario').first().json.scenario.solution_attendue }}\n\n## Grille : 5 critères notés de 0 à 4\n[À COMPLÉTER] Partez de la grille qualité du plateau. Pour chaque critère, décrivez ce qui vaut 0, 2 et 4.\n1. …\n2. …\n3. …\n4. …\n5. …\n\n## Règles du débrief\n[À COMPLÉTER] Sur quoi l'évaluation doit s'appuyer, comment justifier chaque note, combien de points forts et d'axes de progrès, quel ton employer."
+            }
+          ]
+        }
+      },
+      "id": "c527f9a7-8f6e-4533-8bb8-e3ce471cbcc4",
+      "name": "Évaluateur pédagogique",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1420,
+        400
+      ],
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "36cff717-e76a-4236-aac6-d042f3f4e473",
+      "name": "Modèle · Évaluateur",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1380,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"criteres\": {\n      \"type\": \"array\",\n      \"description\": \"Les critères de la grille, dans l'ordre\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"nom\": {\n            \"type\": \"string\"\n          },\n          \"note_sur_4\": {\n            \"type\": \"integer\",\n            \"minimum\": 0,\n            \"maximum\": 4\n          },\n          \"commentaire\": {\n            \"type\": \"string\",\n            \"description\": \"Commentaire court qui cite au moins une phrase réellement écrite par l'agent\"\n          }\n        },\n        \"required\": [\n          \"nom\",\n          \"note_sur_4\",\n          \"commentaire\"\n        ]\n      }\n    },\n    \"points_forts\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"axes_de_progres\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"phrase_a_retravailler\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"phrase_agent\": {\n          \"type\": \"string\"\n        },\n        \"meilleure_formulation\": {\n          \"type\": \"string\"\n        },\n        \"pourquoi\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"phrase_agent\",\n        \"meilleure_formulation\",\n        \"pourquoi\"\n      ]\n    },\n    \"humeur_finale_client\": {\n      \"type\": \"string\"\n    },\n    \"remarque\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"criteres\",\n    \"points_forts\",\n    \"axes_de_progres\",\n    \"phrase_a_retravailler\",\n    \"humeur_finale_client\",\n    \"remarque\"\n  ]\n}"
+      },
+      "id": "01a2066e-fd48-481f-b754-00bcb00ef78d",
+      "name": "Format du débrief",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1580,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "delete",
+        "deleteMode": "all"
+      },
+      "id": "dc2d40b2-7bb2-4a81-92f6-9808e73421dd",
+      "name": "Effacer la conversation",
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        1860,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Transforme l'évaluation (JSON) en message lisible dans le chat.\n// La note /20 est calculée ici (somme des critères) : elle n'est pas devinée par l'IA.\nconst brut = $('Évaluateur pédagogique').first().json;\nlet e = brut.output ?? brut;\n\nif (typeof e === 'string') {\n  try {\n    e = JSON.parse(e);\n  } catch (err) {\n    return [{ json: { output: e } }];\n  }\n}\nif (e && typeof e.text === 'string' && !e.criteres) {\n  try {\n    e = JSON.parse(e.text);\n  } catch (err) {\n    return [{ json: { output: e.text } }];\n  }\n}\n\nconst criteres = Array.isArray(e.criteres) ? e.criteres : [];\nconst total = criteres.reduce((somme, c) => somme + (Number(c.note_sur_4) || 0), 0);\nconst max = criteres.length * 4;\nconst note = max ? Math.round((total / max) * 20 * 2) / 2 : 0;\nconst noteTexte = String(note).replace('.', ',');\n\nconst liste = (arr) =>\n  Array.isArray(arr) && arr.length ? arr.map((x) => '- ' + x).join('\\n') : '- (rien à signaler)';\n\nconst blocs = [\n  `## 🎯 Votre note : ${noteTexte}/20`,\n  ...criteres.map((c) => `**${c.nom} : ${c.note_sur_4}/4**\\n${c.commentaire}`),\n  '### ✅ Points forts\\n' + liste(e.points_forts),\n  '### 📈 À travailler\\n' + liste(e.axes_de_progres),\n];\n\nconst p = e.phrase_a_retravailler || {};\nif (p.phrase_agent) {\n  blocs.push(\n    '### ✍️ Une phrase à retravailler\\n' +\n      `> « ${p.phrase_agent} »\\n\\n` +\n      `**Mieux :** « ${p.meilleure_formulation} »\\n\\n` +\n      `*Pourquoi :* ${p.pourquoi}`,\n  );\n}\nif (e.humeur_finale_client) blocs.push(`**Le client à la fin :** ${e.humeur_finale_client}`);\nif (e.remarque) blocs.push(`⚠️ ${e.remarque}`);\nblocs.push('---', '🔄 Nouvelle simulation : écrivez un message pour recommencer avec le client.');\n\nreturn [{ json: { output: blocs.join('\\n\\n'), note_sur_20: note } }];\n"
+      },
+      "id": "002cda45-0b67-4cad-9811-c8fdb68148ee",
+      "name": "Mise en forme du débrief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: { output: '⏸️ La conversation est trop courte pour être évaluée. Répondez au moins 2 fois au client, puis tapez FIN.' } }];"
+      },
+      "id": "bf1f7ff7-83fa-4118-84be-5e78b524e537",
+      "name": "Conversation trop courte",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        860
+      ]
+    }
+  ],
+  "connections": {
+    "Chat simulateur": {
+      "main": [
+        [
+          {
+            "node": "Fiche scénario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fiche scénario": {
+      "main": [
+        [
+          {
+            "node": "FIN demandé ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FIN demandé ?": {
+      "main": [
+        [
+          {
+            "node": "Relire la conversation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Client difficile (IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relire la conversation": {
+      "main": [
+        [
+          {
+            "node": "Préparer la transcription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer la transcription": {
+      "main": [
+        [
+          {
+            "node": "Assez d'échanges ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assez d'échanges ?": {
+      "main": [
+        [
+          {
+            "node": "Évaluateur pédagogique",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Conversation trop courte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Évaluateur pédagogique": {
+      "main": [
+        [
+          {
+            "node": "Effacer la conversation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Effacer la conversation": {
+      "main": [
+        [
+          {
+            "node": "Mise en forme du débrief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modèle · Client": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Client difficile (IA)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modèle · Évaluateur": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Évaluateur pédagogique",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format du débrief": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Évaluateur pédagogique",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mémoire de la conversation": {
+      "ai_memory": [
+        [
+          {
+            "node": "Client difficile (IA)",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Relire la conversation",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Effacer la conversation",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

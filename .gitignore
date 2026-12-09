@@ -1,0 +1,5 @@
+.env
+backups/
+files/*
+!files/.gitkeep
+!files/simulateur-boa-madagascar.json
